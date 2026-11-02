@@ -1,0 +1,75 @@
+# TrustSwarm-openJiuwen · 第二轮内存闭环仿真报告
+
+> 仿真模式：白盒内存模拟器闭环（不调用任何外部大模型 API）
+> 复现方式：`bash run_all.sh`（一键拉起内存网关 → 顺序执行 8 组实验 → 结束）
+> 真值锁档：rev:007 ｜ 时间 2026-11-03T23:02:14+08:00 ｜ 父锚 `OPENJIWEN.SEED.BASELINE-DEBT-ANALYSIS-20261103-001`
+> 与评估文档串联：docs/08（客观评估）、docs/09（修正版）、docs/10（重新评估）、docs/11 之后续迭代
+
+---
+
+## 一、本轮新增/补齐模块
+
+| 模块 | 路径 | 能力 |
+|---|---|---|
+| 内存 A2A 网关模拟器 | `demo/memory_gateway.py` | 凭证签发 / 真值上报 / 链式哈希存证 / 可信核验 / 篡改检测 / 权限零信任 / 离线降级 SKIP / 全链路 `trace_id` / 统一 JSON 响应 schema / 分级审计日志 |
+| AxiomGate 轻量裁决器 | `demo/arbiter.py` | 输入 schema 校验（空目标/空里程碑/非法权重 → 结构化异常）、三态裁决（放行/告警/阻断） |
+| 自主巡检脉冲 | `demo/patrol.py` | 老化分计算 `trust_base×0.5^(age/30)+0.05×refs`、防抖阈值（短时重复扫描不重复归档建议）、归档建议 |
+| 新实验 | `demo/experiments/exp7_axiomgate_arbiter.py`、`exp8_patrol.py`、`exp5_offline_fallback.py` | AxiomGate 三态、巡检防抖、离线降级 |
+| 一键复现 | `run_all.sh` | 内存网关 + 8 组实验顺序执行 |
+
+审计日志分级：`INFO` / `TRUST_PASS` / `TRUST_FAIL` / `ALERT` / `DENY`，输出为 JSON 行，可直接导入飞书 Base 台账。
+
+---
+
+## 二、8 组闭环实验用例与真实结果（本地已实测）
+
+| # | 用例 | 断言 | 结果 |
+|---|---|---|---|
+| 网关自检 | 在线主链路 + 篡改 + 权限 + 离线降级（memory_gateway） | 主链 PASS、篡改 FAIL、越权 DENY、离线 SKIP | ✅ 全符合 |
+| exp1 | 故障传播阻断：篡改记忆采信前被拒 | 篡改指纹不一致 | ✅ PASS |
+| exp2 | 反馈噪声过滤：恶意反馈不触发自演进 | 4 条中 1 条入候选，噪声 REJECT | ✅ PASS |
+| exp3 | 权限域零信任：作用域越权 + 来源白名单 | 未知节点写入 DENY | ✅ PASS |
+| exp4 | 演进门控：diff + 回滚锚点 + 演进凭证 | 凭证 + 回滚点 v1.0 | ✅ PASS |
+| exp5 | 离线降级：FM_API_BASE 不可达统一 SKIP | 全接口 SKIP，不伪造成功 | ✅ PASS |
+| exp6 | 生命周期状态机：fresh/active/stale/archived | 低纯度 → archived | ✅ PASS |
+| exp7 | AxiomGate 裁决器：schema 校验 + 三态 | PASS/ALERT/BLOCK + 捕获非法输入 | ✅ PASS |
+| exp8 | 自主巡检脉冲：老化分 + 防抖 + 归档建议 | 老化记忆标记 + 防抖重扫 | ✅ PASS |
+
+汇总：**正向流程全 PASS，异常分支全按预期拦截，离线优雅 SKIP，巡检/裁决状态机稳定。** `run_all.sh` 一键复现退出码 0，无异常崩溃、无伪造成功结果。
+
+---
+
+## 三、发现的边界 case
+
+1. **Writer 双作用域**：主链路中 Writer 需同时具备 `report` 与 `verify` 作用域才能"提交 + 核验"；单一作用域会触发 `SCOPE_DENIED`。已按最小必要作用域签发。
+2. **防抖窗口**：patrol 在 `DEBOUNCE_SEC=3600s` 窗口内重复扫描返回 `debounced=True`，不重复生成归档建议；窗口外才重新扫描。
+3. **权重越界**：arbiter 捕获 `safety=2`（超出 0~1）抛 `BAD_WEIGHT` 结构化异常，不静默接受。
+4. **离线不伪造**：离线态所有接口返回 `status=SKIP`，杜绝把失败伪装成成功。
+
+---
+
+## 四、已知剩余短板（架构契约层面，本轮仿真无法消除）
+
+| 短板 | 说明 | 处理 |
+|---|---|---|
+| 内存易失 | 模拟器为内存实现，断电账本全丢；生产需对接远端 huodouai.com Merkle-DAG 持久网关 | 如实标注，生产化另行迭代 |
+| 注入防御为演示级 | 仅关键词/来源白名单匹配，未接语义层深度注入检测 | 适合参赛 Demo，工业级防御待迭代 |
+| arbiter 无自主公理修订 | 仅规则公理裁决，不内置自主公理修订闭环 | 遵循顶层定位：TrustSwarm 是 openJiuwen 增强层，非 ZONGYUAN-ROOT 根内核 |
+| 单机无联邦 | 当前为单机单实例闭环，无真实多节点联邦同步 | 标注遗留，待多节点环境 |
+
+---
+
+## 五、一键复现
+
+```bash
+git clone git@atomgit.com:zongyuangen/trustswarm-openjiuwen.git
+cd trustswarm-openjiuwen
+bash run_all.sh   # 白盒内存仿真，无需外部 API
+```
+
+离线模式（网关不可达）：`FM_API_BASE` 未配置时，memory_gateway 自动进入离线降级，全接口 SKIP。
+网关仿真模式：`FM_API_BASE` 配置后走在线链路（本仓库默认离线白盒）。
+
+---
+
+*本报告所有结果为本地实测输出，非推测。*
