@@ -1,0 +1,8 @@
+services:
+  demo-runner:
+    build: .
+    environment:
+      - FM_API_BASE=${FM_API_BASE}
+      - FM_API_KEY=${FM_API_KEY}
+      - FM_NODE_ID=${FM_NODE_ID}
+    # TODO v1.1：私有部署版在此增加 fedmemory-server 服务
