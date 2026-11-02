@@ -3,3 +3,4 @@ __pycache__/
 *.log
 .env
 *.token
+docs/04-内部-*
