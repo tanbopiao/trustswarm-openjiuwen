@@ -42,7 +42,7 @@ for f in "$ROOT"/docs/*.md; do
 done
 
 # demo：排除缓存/凭据
-cp "$ROOT"/demo/run_demo.py "$ROOT"/demo/Dockerfile "$ROOT"/demo/docker-compose.yml "$ROOT"/demo/README.md "$STAGE/demo/"
+cp "$ROOT"/demo/run_demo.py "$ROOT"/demo/explanation_ledger.py "$ROOT"/demo/lifecycle.py "$ROOT"/demo/Dockerfile "$ROOT"/demo/docker-compose.yml "$ROOT"/demo/README.md "$STAGE/demo/"
 mkdir -p "$STAGE/demo/agents" "$STAGE/demo/experiments"
 cp "$ROOT"/demo/agents/*.py "$STAGE/demo/agents/"
 cp "$ROOT"/demo/experiments/*.py "$STAGE/demo/experiments/" 2>/dev/null || true
