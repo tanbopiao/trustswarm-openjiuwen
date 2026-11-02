@@ -2,6 +2,22 @@
 
 本文件记录 TrustSwarm-openjiuwen 作品的版本演进与变更。
 
+## rev:008（2026-11-03）· 第一批打磨：记忆落盘持久化 + 一键复现加固
+
+- **增强** `demo/memory_gateway.py`：可选 `persist_path` 落盘持久化（默认 None 纯内存行为不变，旧实验零影响）
+  - 启动时从 JSONL 重建账本（按 seq 升序恢复 last_hash / _seq）
+  - 每次 report 追加单行 JSON + fsync（append-only，只增不覆盖）
+  - 落盘写入失败 → 回滚内存账本并报 FAIL，不静默丢记忆
+  - 损坏行 → 保留合法前缀并记 ALERT，篡改行交由 verify_chain 按既有口径裁决
+- **新增** `demo/experiments/exp10_persistence.py`：持久化三关实测
+  - ① 跨进程重启续链：子进程写 2 条 → 新网关加载 → 链校验 PASS / 查询可达 / 续链 seq=3 无缝衔接
+  - ② 落盘篡改检出：直改文件历史 payload（JSON 合法、hash 不动）→ verify_chain 必报 FAIL
+  - ③ 损坏行防护：垃圾尾行 → 保留合法前缀 2 条 + ALERT 留痕 + 前缀链 PASS
+  - 过程留痕：③ 首版误用②的篡改副本作前缀，被自身断言当场拦下，改为干净账本前两行后三关全过
+- **加固** `run_all.sh`：Python ≥3.10 预检 / 全模块 py_compile 门禁 / `set -euo pipefail` / 纳入 exp10（8 组→10 组）
+- **验证**：全量 10 组闭环仿真退出码 0，exp10 三关全过（2026-11-03 01:58 实测）
+- **边界**：均为本地打磨件，未推送远端；推送待宗源发令
+
 ## rev:007（2026-11-03）· 第二轮内存闭环仿真复测 + 作品补齐迭代
 
 - **新增** `demo/memory_gateway.py`：内存 A2A 网关模拟器

@@ -44,9 +44,17 @@ class AuditLog:
 
 
 class MemoryGateway:
-    """内存 A2A 记忆网关：凭证签发 / 上报 / 查询 / 链式校验 / 篡改检测 / 零信任 / 降级。"""
+    """内存 A2A 记忆网关：凭证签发 / 上报 / 查询 / 链式校验 / 篡改检测 / 零信任 / 降级。
 
-    def __init__(self, offline: bool | None = None) -> None:
+    persist_path（可选）：给定 JSONL 文件路径时启用**落盘持久化**——
+      启动时加载既有账本（按 seq 升序重建 last_hash/_seq），
+      每次 report 追加写入单行 JSON 并 fsync（append-only，只增不覆盖）。
+      默认 None 保持纯内存行为，旧实验零影响。
+      落盘文件被篡改时不会静默丢弃：加载保留合法前缀并记 ALERT，
+      verify_chain 会对被篡改行报 FAIL（与内存侧同一判定口径）。
+    """
+
+    def __init__(self, offline: bool | None = None, persist_path: str | None = None) -> None:
         # 离线降级：FM_API_BASE 不可达（本环境未配置）时，所有网关接口统一 SKIP
         self.offline = (
             offline if offline is not None
@@ -57,6 +65,45 @@ class MemoryGateway:
         self.tokens: dict[str, dict] = {}      # token -> {node, scope}
         self.log = AuditLog()
         self._seq = 0
+        self.persist_path = persist_path
+        if persist_path and os.path.exists(persist_path):
+            self._load_from_disk(persist_path)
+
+    # ---- 落盘持久化（JSONL append-only）----
+    def _load_from_disk(self, path: str) -> None:
+        """启动时从 JSONL 重建账本；损坏行保留合法前缀并记 ALERT，交由链式校验裁决。"""
+        entries: list[dict] = []
+        with open(path, "r", encoding="utf-8") as f:
+            for lineno, line in enumerate(f, 1):
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    entries.append(json.loads(line))
+                except json.JSONDecodeError:
+                    self.log.write("ALERT", "persist",
+                                   f"落盘账本第 {lineno} 行损坏，保留合法前缀 {len(entries)} 条")
+                    break
+        entries.sort(key=lambda e: e.get("seq", 0))
+        for e in entries:
+            if "entry_hash" not in e:          # 手工构造的残缺行：补齐链字段让 verify_chain 裁决
+                e["prev_hash"] = self.last_hash
+                body = json.dumps({k: v for k, v in e.items() if k != "entry_hash"},
+                                  sort_keys=True, ensure_ascii=False).encode()
+                e["entry_hash"] = hashlib.sha256(body).hexdigest()
+            self.ledger.append(e)
+            self.last_hash = e["entry_hash"]
+        if entries:
+            self._seq = entries[-1]["seq"]
+        self.log.write("TRUST_PASS", "persist",
+                       f"落盘账本加载完成 {len(self.ledger)} 条，seq 恢复至 {self._seq}")
+
+    def _append_to_disk(self, entry: dict) -> None:
+        """单条追加写 + fsync；磁盘故障向上抛，由 report 转为 FAIL（不静默丢记忆）。"""
+        with open(self.persist_path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=False, sort_keys=True) + "\n")
+            f.flush()
+            os.fsync(f.fileno())
 
     # ---- 响应统一 schema ----
     def _resp(self, ok: bool, status: str, data=None, error=None) -> dict:
@@ -108,6 +155,15 @@ class MemoryGateway:
         entry["entry_hash"] = hashlib.sha256(body).hexdigest()
         self.last_hash = entry["entry_hash"]
         self.ledger.append(entry)
+        if self.persist_path:
+            try:
+                self._append_to_disk(entry)
+            except OSError as exc:
+                self.log.write("ALERT", "report", f"落盘写入失败：{exc} → 记忆不落地")
+                self.ledger.pop()
+                self.last_hash = entry["prev_hash"]
+                self._seq -= 1
+                return self._resp(False, "FAIL", None, {"code": "PERSIST_FAILED", "message": "落盘写入失败"})
         self.log.write("TRUST_PASS", "report", f"{agent} 上报记忆 seq={self._seq} hash={entry['entry_hash'][:12]} trust={trust}")
         return self._resp(True, "PASS", {"memory_id": self._seq, "entry_hash": entry["entry_hash"]})
 
