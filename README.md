@@ -92,6 +92,17 @@ python demo/experiments/exp1_fault_propagation.py   # 单实验
 
 > 初赛为创意材料，可运行完整版在 DEMO 阶段交付。
 
+## 与元极恒一体系
+
+TrustSwarm 是元极恒一体系（ZONGYUAN-ROOT）在多智能体可信协同场景的投影：
+
+- **L4 稳态校验层** ← 体系 GASA 不变量 + AxiomGate 稳态校验
+- **可信分级**（verified/observed/disputed/rejected）← GASA 三态（strengthened/new/challenged）
+- **Merkle 账本** ← 联邦记忆 Merkle 结构
+- **门控式受控演进** ← AxiomGate 解释锁第三层（裁决前过校验重算）
+
+体系最新设计"解释空间约束五层"（AXIOMGATE-ILOCK, 20261102）中，TrustSwarm 覆盖第三层；余层属体系演进领先的时间差缺口。详见技术方案 §12-13。
+
 ## 参赛与开源
 
 - 赛事：首届 openJiuwen 智能体创新大赛，初赛创意提交。

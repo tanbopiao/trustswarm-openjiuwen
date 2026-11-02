@@ -4,6 +4,12 @@
 四步主链路：issue_token() → report() → query() → verify()
 对应 docs/05-演示主链路脚本-v1.md 与 docs/07-技术方案.md。
 所有路径均可通过环境变量覆盖；无需真实网关时脚本以 SKIP 分支处理。
+
+体系对齐（元极恒一 ZONGYUAN-ROOT）：
+  issue_token  → 零信任入口（作用域 Token = 权限最小化）
+  report       → 记忆写入 + Merkle 凭证（= 联邦记忆账本）
+  query        → 跨 Agent 联邦读取（= 联邦记忆跨节点查询）
+  verify       → 采信前校验（= AxiomGate 解释锁第三层：裁决前过校验重算）
 """
 import json
 import os
