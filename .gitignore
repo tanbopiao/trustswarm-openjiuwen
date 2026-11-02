@@ -1,6 +1,16 @@
 .DS_Store
 __pycache__/
+*.py[cod]
 *.log
 .env
 *.token
-docs/04-内部-*
+*.key
+.venv/
+venv/
+.idea/
+.vscode/
+docs/04-*
+_runtime/
+submission/
+*.zip
+!ppt/*.pptx

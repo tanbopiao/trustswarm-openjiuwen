@@ -1,7 +1,7 @@
-# FedMemory DEMO 骨架（Phase 2 · 提前启动）
+# TrustSwarm DEMO 骨架
 
-> 三Agent场景：Researcher（检索上报）→ Writer（联邦读取引用）→ Auditor（采信前校验 + 篡改对照）
-> 对应《docs/05-演示主链路脚本-v1.md》，DEMO 评审核心交付。
+> 三 Agent 场景：Researcher（检索上报）→ Writer（联邦读取引用）→ Auditor（采信前校验 + 篡改对照）
+> 另含五个对照实验，对应《docs/07-技术方案.md》第 7 节与《docs/05-演示主链路脚本-v1.md》。
 
 ## 运行（沙箱凭据，演示后即作废）
 
@@ -10,11 +10,27 @@ export FM_API_BASE="https://api.huodouai.com"
 export FM_API_KEY="<一次性沙箱 api_key>"
 export FM_NODE_ID="<沙箱节点 ID>"
 
-python demo/run_demo.py          # 本地直跑（零依赖，仅标准库）
+python demo/run_demo.py                              # 三 Agent 主链路
+python demo/run_demo.py --all                        # 主链路 + 五个实验
+python demo/run_demo.py --experiment exp1_fault_propagation   # 单实验
 
 # 或容器一键：
 docker compose -f demo/docker-compose.yml up --build
 ```
+
+## 离线行为
+
+未配置凭据或网关不可用时，脚本以 `SKIP` 打印流程并展示本地校验逻辑，**不会伪造 PASS**。
+
+## 五个对照实验
+
+| 脚本 | 证明 |
+|---|---|
+| `experiments/exp1_fault_propagation.py` | 被篡改记忆校验失败，故障不扩散 |
+| `experiments/exp2_feedback_noise.py` | 恶意/错误反馈判为噪声，不触发演进 |
+| `experiments/exp3_governed_evolution.py` | 演进变更输出 diff、依据、凭证、回滚点 |
+| `experiments/exp4_zero_trust.py` | 越权交易与来源白名单拦截 |
+| `experiments/exp5_cost_comparison.py` | 记忆复用 vs 全上下文传递的 Token/时延对比 |
 
 ## 输出预期
 
@@ -24,12 +40,12 @@ docker compose -f demo/docker-compose.yml up --build
 [Auditor]    合法校验 PASS ✅ / 篡改实验 FAIL ❌ → 归档留证
 ```
 
-## TODO（v1.1 待作者确认）
-
-- [ ] `common.py` 中 P_REPORT / P_QUERY / P_VERIFY 真实路径
-- [ ] 凭证返回体字段名（access_token / credential 结构）
-- [ ] 容器化私有部署版：docker-compose 增加 fedmemory-server 服务（当前走托管网关）
-
 ## 验收指标（DEMO 评审口径）
 
 - 端到端 < 3 分钟 ｜ 校验接口 P95 < 500ms（run_demo 输出已带延迟测量）｜ 一键部署
+
+## TODO（v1.1）
+
+- [ ] 与真实网关联调，确认 report/query/verify 路径与返回体字段
+- [ ] WorkSwarm 适配器 v0：`trustswarm.connect(node_id)` 一行接入
+- [ ] 私有部署版：docker-compose 增加 trustswarm-server 服务
