@@ -73,3 +73,15 @@ bash run_all.sh   # 白盒内存仿真，无需外部 API
 ---
 
 *本报告所有结果为本地实测输出，非推测。*
+
+---
+
+## 增量合并补记（2026-11-03 01:50，以主分支为准合并）
+
+并行实做分支（enhance-hub-verified）与主分支 rev:007 合流，主分支实现为基准，并入三项真增量：
+
+1. **真实 HTTP 契约层**：新增 `demo/gateway_sim.py`（HTTP socket 网关模拟器）与 `exp9_http_contract.py`——原 exp1-exp8 全程进程内调用，基座三 Agent 的网络路径此前零覆盖；exp9 实测签发→上报→查询→采信校验在真实 HTTP 契约下闭环，并覆盖"响应顶层字段兼容"契约坑。
+2. **exp8 补防抖窗口过期恢复用例**：窗口内防抖 ≠ 永封，过期后应恢复产出（实测通过）；另补空账本链式哈希联动复核。
+3. **run_all.sh 修 exp2 掩盖回退**：原 `exp2 || exp1` 在 exp2 失败时静默换跑 exp1 掩盖问题，已移除回退，失败即显形；挂入 exp9 后共 9 组，全量回归实测通过。
+
+新增文件均为增量（gateway_sim.py / trace.py / audit_log.py / exp9_http_contract.py），未改动主分支既有模块行为。

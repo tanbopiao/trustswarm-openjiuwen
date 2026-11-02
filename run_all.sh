@@ -22,7 +22,7 @@ step "exp1 基础主链路：Researcher→Writer→Auditor 三Agent协同（上�
 python3 demo/experiments/exp1_fault_propagation.py
 
 step "exp2 篡改注入检测：链式哈希 + auditor 篡改检测触发 FAIL"
-python3 demo/experiments/exp2_feedback_noise.py 2>/dev/null || python3 demo/experiments/exp1_fault_propagation.py
+python3 demo/experiments/exp2_feedback_noise.py
 
 step "exp3 权限域零信任：作用域越权 / 来源白名单拦截"
 python3 demo/experiments/exp4_zero_trust.py
@@ -42,8 +42,11 @@ python3 demo/experiments/exp7_axiomgate_arbiter.py
 step "exp8 自主巡检脉冲：老化分 + 防抖 + 归档建议"
 python3 demo/experiments/exp8_patrol.py
 
+step "exp9 真实 HTTP 契约仿真：基座三 Agent 走真网络链路（增量合并件）"
+python3 demo/experiments/exp9_http_contract.py
+
 # --- 关网关（内存模拟器，无需显式关闭；此处打印结束标记）---
 echo
 echo "=========================================================="
-echo " 全部 8 组闭环仿真执行完毕（正向/异常/离线全覆盖）"
+echo " 全部 9 组闭环仿真执行完毕（正向/异常/离线/HTTP契约全覆盖）"
 echo "=========================================================="
