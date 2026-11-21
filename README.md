@@ -55,9 +55,9 @@ openJiuwen 已把蜂群编排、自演进、Token 优化做成了亮点，但从
 │   ├── 05-演示主链路脚本-v1.md    # 演示脚本
 │   ├── 06-OPC组复用包-大纲.md     # 二次参赛大纲
 │   └── 07-技术方案.md             # 技术方案（新增）
-├── demo/                         # 三 Agent 演示骨架 + 五实验
+├── demo/                         # 三 Agent 演示骨架 + 十组闭环实验
 │   ├── agents/                   # Researcher / Writer / Auditor
-│   ├── experiments/              # 五个对照实验
+│   ├── experiments/              # 十个闭环实验脚本
 │   ├── run_demo.py
 │   ├── Dockerfile
 │   └── docker-compose.yml
