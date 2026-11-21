@@ -85,3 +85,25 @@ bash run_all.sh   # 白盒内存仿真，无需外部 API
 3. **run_all.sh 修 exp2 掩盖回退**：原 `exp2 || exp1` 在 exp2 失败时静默换跑 exp1 掩盖问题，已移除回退，失败即显形；挂入 exp9 后共 9 组，全量回归实测通过。
 
 新增文件均为增量（gateway_sim.py / trace.py / audit_log.py / exp9_http_contract.py），未改动主分支既有模块行为。
+
+---
+
+## rev:008 十组口径补记（巡检班 2026-11-21 08:32 追加，本地生长件）
+
+本报告正文止于 9 组（exp9 合流、rev:007 锁档）。rev:008（CHANGELOG 2026-11-03）新增 exp10 落盘持久化三关，`run_all.sh` 由 9 组扩至 10 组，本节补齐口径，正文按只增不覆盖原则保留原样。
+
+### exp10 持久化三关（demo/experiments/exp10_persistence.py）
+
+| # | 用例 | 断言 | 结果 |
+|---|---|---|---|
+| ① | 跨进程重启续链 | 子进程写 2 条 → 新网关重建账本 → 链校验 PASS / 查询可达 / 续链 seq=3 无缝衔接 | ✅ PASS |
+| ② | 落盘篡改检出 | 直改历史 payload（JSON 合法、hash 不动）→ verify_chain 必报 FAIL | ✅ PASS（FAIL 为预期） |
+| ③ | 损坏行防护 | 垃圾尾行 → 保留合法前缀 2 条 + ALERT 留痕 + 前缀链 PASS | ✅ PASS |
+
+### 巡检复现实测（2026-11-21 08:32）
+
+- `bash run_all.sh` 全量 10 组闭环仿真退出码 0（正向/异常/离线/HTTP契约/持久化全覆盖）。
+- 全部 FAIL 输出均为篡改用例预期断言（exp1/exp2/exp10②），无非预期失败。
+- 主分支哈希 `bc01ca8` 与 AtomGit 远端一致，工作树无未预期代码改动。
+
+*本节为巡检班本地生长件，推送远端须宗源当次令。*
