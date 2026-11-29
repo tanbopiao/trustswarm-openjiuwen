@@ -19,6 +19,12 @@ EXPERIMENTS = [
     "exp3_governed_evolution",
     "exp4_zero_trust",
     "exp5_cost_comparison",
+    "exp5_offline_fallback",
+    "exp6_lifecycle",
+    "exp7_axiomgate_arbiter",
+    "exp8_patrol",
+    "exp9_http_contract",
+    "exp10_persistence",
 ]
 
 

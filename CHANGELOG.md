@@ -2,6 +2,19 @@
 
 本文件记录 TrustSwarm-openjiuwen 作品的版本演进与变更。
 
+## rev:009（2026-11-29）· DEMO 补全：真实 Merkle + SDK v0 + 安全加固 + 交付可运行
+
+- **新增** `demo/merkle.py`：真实 Merkle 树与路径证明（root/leaf/proof/verify），补上“链式哈希被称作 Merkle”的缺口
+- **增强** `demo/memory_gateway.py`：Token 默认 8h 过期并校验；query 接受 `query`/`verify` 双作用域；report 返回 Merkle 路径；缺 `entry_hash` 的落盘行不再自动合法化（INTEGRITY_UNKNOWN）
+- **修复** `demo/gateway_sim.py`：无 Token GET `/a2a/query` 的 `NameError`（`path` → `parsed.path`）；`/issue/` 校验 api_key；无效 Token 的 verify 请求拒绝；新增 `/merkle/proof`
+- **新增** `trustswarm/` Python SDK v0：`connect()` 一行接入，report/query/verify/merkle_proof，鉴权错误与网络错误分开抛出；`WorkSwarmAdapter` 骨架
+- **新增** `tests/`：17 个 unittest 用例（Merkle / 网关 / HTTP 契约 / SDK）
+- **加固** `run_all.sh`：编译门禁扩展至 trustswarm/tests，新增 unittest 门禁，PYTHONPYCACHEPREFIX 防污染，实验标签与脚本编号对齐，补跑 exp5 成本对比
+- **加固** `tools/build_submission.sh`：白名单补齐核心模块/SDK/tests，新增解压后 `bash run_all.sh` 冒烟；提交包 60 文件、约 1MB、可运行
+- **工程化** 新增 `Makefile`、`scripts/ci.sh`、`requirements-dev.txt`、`.dockerignore`；Dockerfile 改为运行完整 `run_all.sh`
+- **文档** README/demo README/技术方案/作品简介统一为“10 组（11 脚本）”口径；简介降调未实现能力
+- **验证** `bash run_all.sh` 退出码 0；17 个 unittest 全过；提交包解压冒烟通过（2026-11-29 实测）
+
 ## rev:008（2026-11-03）· 第一批打磨：记忆落盘持久化 + 一键复现加固
 
 - **增强** `demo/memory_gateway.py`：可选 `persist_path` 落盘持久化（默认 None 纯内存行为不变，旧实验零影响）
