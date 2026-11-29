@@ -2,6 +2,16 @@
 
 本文件记录 TrustSwarm-openjiuwen 作品的版本演进与变更。
 
+## rev:010（2026-11-29）· DEMO 交付扩展：TypeScript SDK + 痕迹分级 + 联调就绪 + 3 分钟演示
+
+- **新增** `sdk-ts/` TypeScript SDK v0：`connect/report/query/verify/merkleProof/isValid`，预编译 ESM + 类型声明，`node:test` 2 用例通过
+- **新增** `tools/scan_internal_traces.py` + `docs/对外发布痕迹分级-20261129.md`：P0/P1/P2 分级扫描，公开范围 P0=0
+- **新增** `scripts/live_contract_check.py` + `docs/真实网关联调手册-20261129.md`：真实网关四步就绪检查，无凭据时 SKIP 不伪造
+- **新增** `tools/build_demo_video.py` + `demo-video/`：3 分钟（180s）演示视频与分镜脚本
+- **调整** `tools/build_submission.sh`：docs 白名单排除 08-10 内部评估
+- **中性化** README/技术方案/创意说明等公开叙事的内部锚点与体系代号；历史提交不改写
+- **验证** Python 17 单测 + TS 2 用例 + run_all EXIT=0 + 提交包解压冒烟 + 痕迹扫描 P0=0
+
 ## rev:009（2026-11-29）· DEMO 补全：真实 Merkle + SDK v0 + 安全加固 + 交付可运行
 
 - **新增** `demo/merkle.py`：真实 Merkle 树与路径证明（root/leaf/proof/verify），补上“链式哈希被称作 Merkle”的缺口

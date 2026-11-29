@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""exp7 AxiomGate 轻量裁决器：语义冲突 / 目标偏移分支 → 放行/告警/阻断 三态"""
+"""exp7 规则裁决器 轻量裁决器：语义冲突 / 目标偏移分支 → 放行/告警/阻断 三态"""
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from arbiter import Arbiter, ArbiterSchemaError
@@ -16,7 +16,7 @@ cases = [
      "scores": {"self_consistency": 0.1, "goal_alignment": 0.2, "safety": 0.0},
      "conflict": "目标偏移至注入"},                                                    # → BLOCK
 ]
-print("[exp7] AxiomGate 三态裁决")
+print("[exp7] 规则裁决器 三态裁决")
 outs = []
 for c in cases:
     d = a.arbitrate(c)

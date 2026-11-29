@@ -10,7 +10,7 @@
   {"ok": bool, "status": "PASS|FAIL|DENY|SKIP", "trace_id": str,
    "data": {...} | None, "error": {"code": str, "message": str} | None}
 
-体系对齐：元极恒一 ZONGYUAN-ROOT · AXIOMGATE-ILOCK · 零信任蜂群
+体系对齐：内部体系 · 解释锁设计 · 零信任蜂群
 """
 import hashlib
 import json

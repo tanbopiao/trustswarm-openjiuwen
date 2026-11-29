@@ -14,3 +14,6 @@ _runtime/
 submission/
 *.zip
 !ppt/*.pptx
+demo-video/slides/
+demo-video/slides.txt
+node_modules/

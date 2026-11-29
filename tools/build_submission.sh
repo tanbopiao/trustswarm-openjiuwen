@@ -41,10 +41,10 @@ mkdir -p "$STAGE/demo/agents" "$STAGE/demo/experiments" "$STAGE/docs" "$STAGE/pp
 cp "$ROOT/README.md" "$ROOT/run_all.sh" "$ROOT/Makefile" "$ROOT/requirements-dev.txt" "$STAGE/"
 cp "$PPT" "$STAGE/ppt/"
 
-# docs：排除内部笔记
+# docs：排除内部笔记/内部评估（不进对外包）
 for f in "$ROOT"/docs/*.md; do
   base="$(basename "$f")"
-  [[ "$base" == 04-* ]] && continue
+  case "$base" in 04-*|08-*|09-*|10-*) continue;; esac
   cp "$f" "$STAGE/docs/"
 done
 
