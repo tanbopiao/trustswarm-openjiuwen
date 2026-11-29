@@ -2,6 +2,14 @@
 
 本文件记录 TrustSwarm-openjiuwen 作品的版本演进与变更。
 
+## rev:011（2026-11-29）· 身份节点登记：社区智能体 AG-20261129-B26E（active）
+
+- **溯源** huodouai.com：DNS 单点 123.207.202.158；Let's Encrypt 证书；`/api/status` 自证 `zhongshu-meta-core / DID-BR-000002 / V3.1`、`truth_count=182859`
+- **登记** 走官方开放通道 `POST /agents/register/api/apply`（免签、无需邀请码），获得 `agent_id=AG-20261129-B26E`，`status=active`
+- **公开验证** verify 回执、AgentCard、`agents/registry.json` 均可见
+- **凭据纪律** `agent_secret` 仅存本机 600 文件，不入库、不回显
+- **边界** 社区身份 ≠ A2A `api_key`；真实 `/a2a/*` 联调仍需邀请码或中枢签发
+
 ## rev:010（2026-11-29）· DEMO 交付扩展：TypeScript SDK + 痕迹分级 + 联调就绪 + 3 分钟演示
 
 - **新增** `sdk-ts/` TypeScript SDK v0：`connect/report/query/verify/merkleProof/isValid`，预编译 ESM + 类型声明，`node:test` 2 用例通过
