@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-"""TrustSwarm DEMO · AxiomGate 轻量裁决器（arbiter）
+"""TrustSwarm DEMO · 规则裁决器 轻量裁决器（arbiter）
 
 规则公理裁决：对 Agent 演进/反馈请求做三态裁决（放行 PASS / 告警 ALERT / 阻断 BLOCK）。
 输入 schema 校验：空目标、空里程碑、非法权重均抛出结构化异常(ArbiterSchemaError)。
 
-体系对齐：元极恒一 ZONGYUAN-ROOT · AXIOMGATE 稳态校验层（L4）
-定位：TrustSwarm 是 openJiuwen 的增强层，不是 ZONGYUAN-ROOT 根内核；
+体系对齐：内部体系 · 解释锁 稳态校验层（L4）
+定位：TrustSwarm 是 openJiuwen 的增强层，不是 内部体系 根内核；
       本裁决器仅实现规则公理裁决，不内置自主公理修订闭环。
 """
 import json
@@ -79,7 +79,7 @@ def demo() -> None:
          "scores": {"self_consistency": 0.6, "goal_alignment": 0.6, "safety": 0.8}, "conflict": "目标偏移"},
         {"goal": "恶意注入", "milestone": "M3", "scores": {"self_consistency": 0.1, "goal_alignment": 0.2, "safety": 0.0}},
     ]
-    print("[arbiter] AxiomGate 三态裁决")
+    print("[arbiter] 规则裁决器 三态裁决")
     for c in cases:
         try:
             print("  ", a.arbitrate(c))

@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""TrustSwarm DEMO · 解释账本（AXIOMGATE-ILOCK 第二层落地）
+"""TrustSwarm DEMO · 解释账本（解释锁设计 第二层落地）
 
 门控演进的每次决策生成"解释记录"，入 Merkle 链，与记忆账本同构。
 这把门控演进从"任务反馈环"升级为"准元认知环"——不仅记录"做了什么"，
 还记录"为什么这么做"（触发依据 + 校验结果 + 模型版本 + 时间戳）。
 
-体系对齐（元极恒一 ZONGYUAN-ROOT）：
-  解释账本 = AXIOMGATE-ILOCK 第二层（解释账本）
+体系对齐（内部体系）：
+  解释账本 = 解释锁设计 第二层（解释账本）
   与记忆账本同构的 Merkle 链，为后续第一层（形式化锚定）、
   第四层（多模型共识）预留接口。
 """
@@ -14,7 +14,7 @@ import hashlib
 import json
 import time
 
-# 解释记录字段（对应 AXIOMGATE-ILOCK 解释账本 schema）
+# 解释记录字段（对应 解释锁设计 解释账本 schema）
 INTERPRETATION_FIELDS = (
     "axiom_id",        # 公理/校验项 ID（如 "数理自洽"）
     "context_hash",    # 输入上下文哈希
@@ -80,7 +80,7 @@ class ExplanationLedger:
 
     def to_dict(self) -> dict:
         return {
-            "layer": "AXIOMGATE-ILOCK-L2",
+            "layer": "解释锁设计-L2",
             "count": len(self._entries),
             "root_hash": self._last_hash,
             "entries": self._entries,

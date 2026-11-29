@@ -12,9 +12,9 @@
 | 模块 | 路径 | 能力 |
 |---|---|---|
 | 内存 A2A 网关模拟器 | `demo/memory_gateway.py` | 凭证签发 / 真值上报 / 链式哈希存证 / 可信核验 / 篡改检测 / 权限零信任 / 离线降级 SKIP / 全链路 `trace_id` / 统一 JSON 响应 schema / 分级审计日志 |
-| AxiomGate 轻量裁决器 | `demo/arbiter.py` | 输入 schema 校验（空目标/空里程碑/非法权重 → 结构化异常）、三态裁决（放行/告警/阻断） |
+| 规则裁决器 轻量裁决器 | `demo/arbiter.py` | 输入 schema 校验（空目标/空里程碑/非法权重 → 结构化异常）、三态裁决（放行/告警/阻断） |
 | 自主巡检脉冲 | `demo/patrol.py` | 老化分计算 `trust_base×0.5^(age/30)+0.05×refs`、防抖阈值（短时重复扫描不重复归档建议）、归档建议 |
-| 新实验 | `demo/experiments/exp7_axiomgate_arbiter.py`、`exp8_patrol.py`、`exp5_offline_fallback.py` | AxiomGate 三态、巡检防抖、离线降级 |
+| 新实验 | `demo/experiments/exp7_axiomgate_arbiter.py`、`exp8_patrol.py`、`exp5_offline_fallback.py` | 规则裁决器 三态、巡检防抖、离线降级 |
 | 一键复现 | `run_all.sh` | 内存网关 + 10 组实验（11 脚本）顺序执行 |
 
 审计日志分级：`INFO` / `TRUST_PASS` / `TRUST_FAIL` / `ALERT` / `DENY`，输出为 JSON 行，可直接导入飞书 Base 台账。
@@ -32,7 +32,7 @@
 | exp4 | 演进门控：diff + 回滚锚点 + 演进凭证 | 凭证 + 回滚点 v1.0 | ✅ PASS |
 | exp5 | 离线降级：FM_API_BASE 不可达统一 SKIP | 全接口 SKIP，不伪造成功 | ✅ PASS |
 | exp6 | 生命周期状态机：fresh/active/stale/archived | 低纯度 → archived | ✅ PASS |
-| exp7 | AxiomGate 裁决器：schema 校验 + 三态 | PASS/ALERT/BLOCK + 捕获非法输入 | ✅ PASS |
+| exp7 | 规则裁决器 裁决器：schema 校验 + 三态 | PASS/ALERT/BLOCK + 捕获非法输入 | ✅ PASS |
 | exp8 | 自主巡检脉冲：老化分 + 防抖 + 归档建议 | 老化记忆标记 + 防抖重扫 | ✅ PASS |
 
 汇总：**正向流程全 PASS，异常分支全按预期拦截，离线优雅 SKIP，巡检/裁决状态机稳定。** `run_all.sh` 一键复现退出码 0，无异常崩溃、无伪造成功结果。
@@ -54,7 +54,7 @@
 |---|---|---|
 | 内存易失 | 模拟器为内存实现，断电账本全丢；生产需对接远端 huodouai.com Merkle-DAG 持久网关 | 如实标注，生产化另行迭代 |
 | 注入防御为演示级 | 仅关键词/来源白名单匹配，未接语义层深度注入检测 | 适合参赛 Demo，工业级防御待迭代 |
-| arbiter 无自主公理修订 | 仅规则公理裁决，不内置自主公理修订闭环 | 遵循顶层定位：TrustSwarm 是 openJiuwen 增强层，非 ZONGYUAN-ROOT 根内核 |
+| arbiter 无自主公理修订 | 仅规则公理裁决，不内置自主公理修订闭环 | 遵循顶层定位：TrustSwarm 是 openJiuwen 增强层，非 内部体系 根内核 |
 | 单机无联邦 | 当前为单机单实例闭环，无真实多节点联邦同步 | 标注遗留，待多节点环境 |
 
 ---
@@ -112,7 +112,7 @@ bash run_all.sh   # 白盒内存仿真，无需外部 API
 - 全部 FAIL 输出均为篡改用例预期断言（exp1/exp2/exp10②），无非预期失败。
 - 主分支哈希 `bc01ca8` 与 AtomGit 远端一致，工作树无未预期代码改动。
 
-*本节补记于巡检班本地生长，2026-11-21 经宗源令随报告缺口修复一并推送远端。*
+*本节补记于巡检班本地生长，2026-11-21 经裁决令随报告缺口修复一并推送远端。*
 
 ## rev:009 补记（2026-11-29）· DEMO 补全与真实 Merkle
 
@@ -138,4 +138,4 @@ bash run_all.sh   # 白盒内存仿真，无需外部 API
 
 统一为 **10 组闭环实验（11 个脚本）**：exp1-exp4、exp5（成本对比 + 离线降级）、exp6-exp10。`run_all.sh` 标签与脚本编号已对齐。
 
-*本节为 2026-11-29 本地实测补记，随候补分支提交，候宗源合并。*
+*本节为 2026-11-29 本地实测补记，随候补分支提交，候裁决人合并。*

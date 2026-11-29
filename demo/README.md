@@ -33,7 +33,7 @@ docker compose -f demo/docker-compose.yml up --build
 | exp5 | `experiments/exp5_cost_comparison.py` | 记忆复用 vs 全上下文传递的 Token 估算 |
 | exp5 | `experiments/exp5_offline_fallback.py` | 网关不可达统一 SKIP，不伪造成功 |
 | exp6 | `experiments/exp6_lifecycle.py` | 记忆衰减归档 + 纯度校验 |
-| exp7 | `experiments/exp7_axiomgate_arbiter.py` | AxiomGate 三态裁决 + schema 校验 |
+| exp7 | `experiments/exp7_axiomgate_arbiter.py` | 规则裁决器 三态裁决 + schema 校验 |
 | exp8 | `experiments/exp8_patrol.py` | 巡检老化分 + 防抖 + 归档建议 |
 | exp9 | `experiments/exp9_http_contract.py` | 基座三 Agent 真实 HTTP 契约闭环 |
 | exp10 | `experiments/exp10_persistence.py` | 重启续链 / 落盘篡改 / 损坏行三关 |
@@ -64,7 +64,7 @@ bash run_all.sh    # 编译 + 单测 + 10 组闭环
 - `memory_gateway.py` —— 内存 A2A 网关：链式哈希 + Merkle 路径 + Token 过期 + 落盘持久化
 - `gateway_sim.py` —— HTTP 契约网关：`/issue/`、`/a2a/report|query|verify`、`/merkle/proof`
 - `merkle.py` —— Merkle 树与路径证明（真实实现，非命名借用）
-- `explanation_ledger.py` —— 解释账本（AXIOMGATE-ILOCK 第二层），Merkle 链可校验
+- `explanation_ledger.py` —— 解释账本（解释锁设计 第二层），Merkle 链可校验
 - `lifecycle.py` —— 记忆生命周期（衰减归档 + 纯度校验）
 - `arbiter.py / patrol.py` —— 规则级三态裁决 / 自主巡检脉冲
 

@@ -59,7 +59,9 @@ openJiuwen 已把蜂群编排、自演进、Token 优化做成了亮点，但从
 │   ├── 05-演示主链路脚本-v1.md
 │   ├── 06-OPC组复用包-大纲.md
 │   ├── 07-技术方案.md
-│   └── simulation_report.md      # 闭环仿真报告
+│   ├── simulation_report.md      # 闭环仿真报告
+│   ├── 真实网关联调手册-20261129.md
+│   └── 对外发布痕迹分级-20261129.md
 ├── demo/                         # 三 Agent 演示骨架 + 十组闭环实验（11 脚本）
 │   ├── agents/                   # Researcher / Writer / Auditor
 │   ├── experiments/              # exp1-exp10（exp5 含成本对比 + 离线降级）
@@ -71,13 +73,15 @@ openJiuwen 已把蜂群编排、自演进、Token 优化做成了亮点，但从
 │   ├── Dockerfile
 │   └── docker-compose.yml
 ├── trustswarm/                   # Python SDK v0（connect / report / query / verify）
+├── sdk-ts/                       # TypeScript SDK v0（src + dist + node:test）
 ├── tests/                        # unittest：Merkle / 网关 / HTTP / SDK
-├── scripts/ci.sh                 # 平台无关 CI（编译 + 单测 + 全量闭环）
+├── scripts/                      # ci.sh + live_contract_check.py
 ├── Makefile                      # make compile / test / run
 ├── ppt/
 │   └── TrustSwarm-创意PPT.pptx
 └── tools/
-    └── build_submission.sh       # 合规打包 + 解压冒烟自检
+    ├── build_submission.sh       # 合规打包 + 解压冒烟自检
+    └── scan_internal_traces.py   # 对外发布痕迹分级扫描
 ```
 
 ## 快速开始（演示）
@@ -85,11 +89,14 @@ openJiuwen 已把蜂群编排、自演进、Token 优化做成了亮点，但从
 ```bash
 # 无外部依赖：编译 + 单元测试 + 10 组闭环
 bash run_all.sh
-make test            # 只跑单元测试
+make test            # 只跑 Python 单元测试
 
 # 三 Agent 主链路 / 全部实验
 python demo/run_demo.py
 python demo/run_demo.py --all
+
+# TypeScript SDK 测试（Node ≥ 18）
+cd sdk-ts && npm test
 ```
 
 SDK 一行接入（对本地仿真网关或真实网关）：
@@ -120,22 +127,22 @@ python demo/run_demo.py
 
 | 档位 | 内容 |
 |---|---|
-| 已实测 | Token 签发/过期校验、真值上报、联邦查询、链式哈希 + Merkle 路径证明、HTTP 契约闭环、落盘持久化（重启/篡改/损坏行）、SDK v0 |
-| 已设计未联调 | 真实 huodouai 网关字段对齐、WorkSwarm 适配器联调、TypeScript SDK、溯源可视化页 |
+| 已实测 | Token 签发/过期校验、真值上报、联邦查询、链式哈希 + Merkle 路径证明、HTTP 契约闭环、落盘持久化、Python SDK v0、TypeScript SDK v0、痕迹分级扫描 |
+| 已设计未联调 | 真实 huodouai 网关字段对齐（就绪脚本已交付，待一次性沙箱凭据）、WorkSwarm 适配器联调、溯源可视化页 |
 | 规划中 | 多模型路由、摘要压缩、红蓝对抗、多租户、SLA、节点信用评分、共识真值 |
 
 > 初赛为创意材料，可运行完整版在 DEMO 阶段持续交付。实验组数以 `bash run_all.sh` 实跑为准：10 组（11 个脚本）。
 
-## 与元极恒一体系
+## 方法论映射（对外版）
 
-TrustSwarm 是元极恒一体系（ZONGYUAN-ROOT）在多智能体可信协同场景的投影：
+TrustSwarm 的设计与内部方法体系存在方法论映射；公开仓库只保留抽象关系，不展开内部锚点与代号：
 
-- **L4 稳态校验层** ← 体系 GASA 不变量 + AxiomGate 稳态校验
-- **可信分级**（verified/observed/disputed/rejected）← GASA 三态（strengthened/new/challenged）
-- **链式哈希 + Merkle 路径** ← 联邦记忆 Merkle 结构
-- **门控式受控演进** ← AxiomGate 解释锁第三层（裁决前过校验重算）
+- **L4 稳态校验层** ← 稳态不变量与规则裁决思路
+- **可信分级**（verified/observed/disputed/rejected）← 三态证据分级思路
+- **链式哈希 + Merkle 路径** ← 联邦记忆的完整性结构
+- **门控式受控演进** ← 裁决前重算的“解释锁”思路
 
-体系最新设计"解释空间约束五层"（AXIOMGATE-ILOCK, 20261102）中，TrustSwarm 覆盖第三层；余层属体系演进领先的时间差缺口。详见技术方案 §12-13。
+内部体系的完整设计与锚点不在公开仓库展开；对外提交以本仓库代码、实验与文档为准。
 
 ## 参赛与开源
 
