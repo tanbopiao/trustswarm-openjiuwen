@@ -1,7 +1,7 @@
 # TrustSwarm-openJiuwen · 第二轮内存闭环仿真报告
 
 > 仿真模式：白盒内存模拟器闭环（不调用任何外部大模型 API）
-> 复现方式：`bash run_all.sh`（一键拉起内存网关 → 顺序执行 8 组实验 → 结束）
+> 复现方式：`bash run_all.sh`（一键拉起内存网关 → 顺序执行 10 组实验（11 脚本）→ 结束）
 > 真值锁档：rev:007 ｜ 时间 2026-11-03T23:02:14+08:00 ｜ 父锚 `OPENJIWEN.SEED.BASELINE-DEBT-ANALYSIS-20261103-001`
 > 与评估文档串联：docs/08（客观评估）、docs/09（修正版）、docs/10（重新评估）、docs/11 之后续迭代
 
@@ -15,7 +15,7 @@
 | AxiomGate 轻量裁决器 | `demo/arbiter.py` | 输入 schema 校验（空目标/空里程碑/非法权重 → 结构化异常）、三态裁决（放行/告警/阻断） |
 | 自主巡检脉冲 | `demo/patrol.py` | 老化分计算 `trust_base×0.5^(age/30)+0.05×refs`、防抖阈值（短时重复扫描不重复归档建议）、归档建议 |
 | 新实验 | `demo/experiments/exp7_axiomgate_arbiter.py`、`exp8_patrol.py`、`exp5_offline_fallback.py` | AxiomGate 三态、巡检防抖、离线降级 |
-| 一键复现 | `run_all.sh` | 内存网关 + 8 组实验顺序执行 |
+| 一键复现 | `run_all.sh` | 内存网关 + 10 组实验（11 脚本）顺序执行 |
 
 审计日志分级：`INFO` / `TRUST_PASS` / `TRUST_FAIL` / `ALERT` / `DENY`，输出为 JSON 行，可直接导入飞书 Base 台账。
 
@@ -113,3 +113,29 @@ bash run_all.sh   # 白盒内存仿真，无需外部 API
 - 主分支哈希 `bc01ca8` 与 AtomGit 远端一致，工作树无未预期代码改动。
 
 *本节补记于巡检班本地生长，2026-11-21 经宗源令随报告缺口修复一并推送远端。*
+
+## rev:009 补记（2026-11-29）· DEMO 补全与真实 Merkle
+
+本轮针对全维度剖析的 P0/P1 缺口完成修复，`bash run_all.sh` 退出码 0，新增 17 个 unittest 全过，提交包解压冒烟通过。
+
+### 修复项
+
+| 项 | 变化 | 验证 |
+|---|---|---|
+| 无 Token GET `/a2a/query` | 原 `NameError` → 401 DENY | `tests/test_gateway_http.py` |
+| query 作用域 | `memory_gateway` 接受 `query`/`verify`，与 HTTP 网关一致 | `test_scope_denied` + exp1 |
+| Token 过期 | 默认 8h，过期返回 `TOKEN_EXPIRED` | `test_token_expired` |
+| api_key 校验 | `/issue/` 仅接受 `FM_DEMO_API_KEY`（默认 demo-key） | `test_issue_rejects_bad_api_key` |
+| 缺 entry_hash 落盘行 | 不再自动合法化，`verify_chain` 报 `INTEGRITY_UNKNOWN` | `test_missing_entry_hash_is_not_legalized` |
+| Merkle | 真实树 + 路径证明，`/merkle/proof` 已实现 | `test_merkle*` / `test_merkle_path_tamper_rejected` |
+
+### 新增交付件
+
+- `demo/merkle.py`、`trustswarm/`（SDK v0）、`tests/`（17 用例）、`Makefile`、`scripts/ci.sh`、`.dockerignore`；
+- 提交包 60 文件 / 约 1MB，`tools/build_submission.sh` 已内置解压冒烟。
+
+### 口径
+
+统一为 **10 组闭环实验（11 个脚本）**：exp1-exp4、exp5（成本对比 + 离线降级）、exp6-exp10。`run_all.sh` 标签与脚本编号已对齐。
+
+*本节为 2026-11-29 本地实测补记，随候补分支提交，候宗源合并。*

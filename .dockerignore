@@ -1,0 +1,13 @@
+.git
+.gitignore
+__pycache__
+*.pyc
+*.pyo
+*.log
+.env
+submission
+*.zip
+.ppt*
+.pytest_cache
+.venv
+venv
