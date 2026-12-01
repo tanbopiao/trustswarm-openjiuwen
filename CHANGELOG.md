@@ -2,6 +2,22 @@
 
 本文件记录 TrustSwarm-openjiuwen 作品的版本演进与变更。
 
+## rev:012（2026-12-02）· 工作流化：openjiuwen 工作流节点 + ATH 可信接入
+
+- **新增** `demo/workflow.py`：把「记忆上报 → 采信校验」主链路拆成 openjiuwen（agent-core）五节点工作流
+  `validate → trusted → report → verify → decide`，线性编排，End 透传结构化输出
+- **新增** ATH 可信接入节点：九步握手（发现→握手互验→授权请求→三方交集确认→令牌）嵌入工作流，
+  失败降级不阻断主链路，降级原因照实写入 note；连接器与知衡示范应用同源（`demo/ath_trusted.py`）
+- **新增** 篡改对照硬门槛：VerifyNode 改写 claim 重验，合法网关必判 invalid；若篡改未被识别，
+  偏差升级 ALERT、采信判定降为 CAUTION（网关校验实现可疑）
+- **新增** 采信判定矩阵：ACCEPT（校验过＋篡改识别）/ CAUTION（校验过＋篡改漏检）/ REJECT（校验不过）/
+  SKIP（上报未完成），偏差分级 OK/WARN/ALERT，绝不把降级伪装成校验通过
+- **调整** `trustswarm/client.py`：`_request`/`report` 支持可选 `extra_headers`（向后兼容），
+  可信身份头（X-ATH-DID / X-ATH-Access-Token）随上报请求透出，网关侧接入校验后即成端到端可信通道（预留接缝）
+- **新增** `tests/test_workflow.py`：真 ATH 网关（子进程、隔离数据目录、凭证进程内现算）＋ HTTP 契约网关模拟器，
+  9 个用例覆盖节点级与整条编排；全仓 27/27 通过
+- **边界（如实标注）**：网关受保护端点为回显型，可信身份头当前为预留接缝，未声称端到端可信已闭环
+
 ## rev:011（2026-11-29）· 身份节点登记：社区智能体 AG-20261129-B26E（active）
 
 - **溯源** huodouai.com：DNS 单点 123.207.202.158；Let's Encrypt 证书；`/api/status` 自证 `zhongshu-meta-core / DID-BR-000002 / V3.1`、`truth_count=182859`

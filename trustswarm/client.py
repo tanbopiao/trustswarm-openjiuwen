@@ -59,13 +59,16 @@ class TrustSwarmClient:
         self.timeout = timeout
         self._tokens: dict[str, str] = {}
 
-    def _request(self, method: str, path: str, payload=None, token: str | None = None) -> dict:
+    def _request(self, method: str, path: str, payload=None, token: str | None = None,
+                 extra_headers: dict | None = None) -> dict:
         url = self.base_url + path
         data = json.dumps(payload).encode() if payload is not None else None
         req = urllib.request.Request(url, data=data, method=method)
         req.add_header("Content-Type", "application/json")
         if token:
             req.add_header("Authorization", f"Bearer {token}")
+        for key, value in (extra_headers or {}).items():
+            req.add_header(key, value)
         try:
             with urllib.request.urlopen(req, timeout=self.timeout) as resp:
                 body = json.loads(resp.read().decode())
@@ -90,10 +93,16 @@ class TrustSwarmClient:
         self._tokens[scope] = tk
         return tk
 
-    def report(self, memory: dict, trust: str = "observed") -> dict:
-        """真值上报，返回含 memory_id / entry_hash / merkle_path 的响应。"""
+    def report(self, memory: dict, trust: str = "observed",
+               extra_headers: dict | None = None) -> dict:
+        """真值上报，返回含 memory_id / entry_hash / merkle_path 的响应。
+
+        extra_headers 可携带可信身份头（如 X-ATH-DID / X-ATH-Access-Token），
+        网关侧接入校验后即成为端到端可信通道（当前为预留接缝）。
+        """
         return self._request("POST", self.PATHS["report"],
-                             {"memory": memory, "trust_level": trust}, self.token("report"))
+                             {"memory": memory, "trust_level": trust}, self.token("report"),
+                             extra_headers=extra_headers)
 
     def query(self, subject: str) -> dict:
         """跨 Agent 查询：只编码一次 subject。"""
