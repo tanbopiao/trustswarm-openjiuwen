@@ -235,6 +235,44 @@ def test_verify_node_flags_suspicious_gateway(ath_gateway, agent_creds,
     assert result["decision"] == "REJECT"
 
 
+# ---------- 端到端可信闭环（2026-12-02 接缝焊死） ----------
+
+def test_full_workflow_end_to_end_trusted_channel(ath_gateway, monkeypatch):
+    """整条工作流对真网关：九步会话令牌直接走网关记忆通道，身份头真实校验。"""
+    creds = _register_agent(ath_gateway, "trustswarm-e2e", ["a2a:discover", "truth:report"])
+    _patch_ath(monkeypatch, ath_gateway, creds)
+    monkeypatch.setattr(wf, "ATH_SCOPES", ["a2a:discover", "truth:report"])
+    monkeypatch.setattr(wf, "MEMORY_AUTH_MODE", "ath")
+    monkeypatch.setenv("FM_API_BASE", ath_gateway)
+    monkeypatch.setenv("FM_API_KEY", "unused")
+    result = asyncio.run(run_swarm_workflow("角色A", "端到端可信主张", trust="verified"))
+    assert result["decision"] == "ACCEPT"
+    assert result["deviation"] == "OK"
+    assert result["trusted_did"].startswith("did:ath:")
+    assert "可信会话" in result["note"]
+
+
+def test_spoofed_did_rejected_by_gateway(ath_gateway, agent_creds):
+    """伪造身份头：网关校验令牌主体与 X-ATH-DID 一致，不一致即 401（接缝校验本体）。"""
+    from trustswarm import AuthError
+    node = TrustedSessionNode(
+        base_url=ath_gateway,
+        client_id=agent_creds["client_id"],
+        client_secret=agent_creds["client_secret"],
+        client_did=agent_creds["did"],
+        user_id=TEST_USER,
+        confirm_secret=TEST_CONFIRM_SECRET,
+        scopes=["a2a:discover"],
+    )
+    out = asyncio.run(node.on_invoke({"memory": {}}, session=None))
+    token = out["trusted"]["access_token"]
+    client = TrustSwarmClient(node_id="n1", base_url=ath_gateway, api_key="x")
+    client.adopt_token(token)
+    with pytest.raises(AuthError):
+        client.report({"subject": "s", "claim": "c"},
+                      extra_headers={"X-ATH-DID": "did:ath:agent-spoofed"})
+
+
 # ---------- SDK 可信身份头透出 ----------
 
 class _HeaderCaptureHandler(BaseHTTPRequestHandler):

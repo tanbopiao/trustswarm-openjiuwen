@@ -2,6 +2,22 @@
 
 本文件记录 TrustSwarm-openjiuwen 作品的版本演进与变更。
 
+## rev:013（2026-12-02）· 接缝焊死：网关侧身份头校验闭环，端到端可信通道打通
+
+- **网关侧**（agent-community-gateway，改动在分支 `feat/trusted-a2a-channel` 待评审合并）：
+  新增 A2A 记忆通道四端点（`/a2a/report`、`/a2a/verify`、`/a2a/query`、`/merkle/proof`），
+  全部经 `_a2a_auth` 校验——Bearer ATH 令牌有效 + **X-ATH-DID 与令牌主体 agent_did 一致**
+  （不一致 401 identity_mismatch）+ scope 校验；记忆入内存态哈希链 + Merkle 账本，路径证明第三方可验
+- **客户端** `trustswarm/client.py`：新增 `adopt_token`（跳过 /issue/ 直接接管 ATH 令牌）；
+  `verify`/`merkle_proof` 补 `extra_headers` 透传，VerifyNode 全部校验调用带 DID 头
+- **编排** `demo/workflow.py`：新增 `FM_AUTH_MODE` 开关（fm=默认 FM 令牌兼容模拟器；ath=复用 ATH 令牌
+  走网关记忆通道）；VerifyNode 降级语义明确——网关不可达 SKIP、校验异常拒绝、篡改对照异常按缺失处理
+- **测试** 新增 `test_full_workflow_end_to_end_trusted_channel`（真网关端到端：上报 trusted 凭证→
+  校验通过→Merkle 路径一致→query 命中）与 `test_spoofed_did_rejected_by_gateway`（接管令牌后伪造
+  DID 头，网关 401 identity_mismatch）；全仓 29/29 通过
+- **边界（如实标注）**：端到端可信闭环已在网关侧落地（分支待合并）；生产中枢（api.huodouai.com 后端）
+  侧代码不在本仓，其对接同款校验仍属后续工作
+
 ## rev:012（2026-12-02）· 工作流化：openjiuwen 工作流节点 + ATH 可信接入
 
 - **新增** `demo/workflow.py`：把「记忆上报 → 采信校验」主链路拆成 openjiuwen（agent-core）五节点工作流

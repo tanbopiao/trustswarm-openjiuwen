@@ -93,6 +93,15 @@ class TrustSwarmClient:
         self._tokens[scope] = tk
         return tk
 
+    def adopt_token(self, token: str, scopes: tuple = ("report", "query", "verify")) -> None:
+        """接管既有令牌：跳过 /issue/ 签发，直接用外部可信会话的访问令牌。
+
+        典型场景：工作流经 ATH 九步握手拿到访问令牌后，记忆通道直接复用该令牌
+        （网关侧校验令牌主体与 X-ATH-DID 一致），实现端到端可信闭环。
+        """
+        for scope in scopes:
+            self._tokens[scope] = token
+
     def report(self, memory: dict, trust: str = "observed",
                extra_headers: dict | None = None) -> dict:
         """真值上报，返回含 memory_id / entry_hash / merkle_path 的响应。
@@ -109,15 +118,18 @@ class TrustSwarmClient:
         path = f"{self.PATHS['query']}?subject={urllib.parse.quote(subject, safe='')}"
         return self._request("GET", path, None, self.token("query"))
 
-    def verify(self, credential: dict, memory: dict | None = None) -> dict:
+    def verify(self, credential: dict, memory: dict | None = None,
+               extra_headers: dict | None = None) -> dict:
         """采信前校验：链式哈希 + Merkle 路径。"""
         return self._request("POST", self.PATHS["verify"],
-                             {"credential": credential, "memory": memory}, self.token("verify"))
+                             {"credential": credential, "memory": memory}, self.token("verify"),
+                             extra_headers=extra_headers)
 
-    def merkle_proof(self, memory_id) -> dict:
+    def merkle_proof(self, memory_id, extra_headers: dict | None = None) -> dict:
         """获取指定记忆的 Merkle 路径证明。"""
         mid = urllib.parse.quote(str(memory_id), safe="")
-        return self._request("GET", f"{self.PATHS['merkle']}?memory_id={mid}", None, self.token("verify"))
+        return self._request("GET", f"{self.PATHS['merkle']}?memory_id={mid}", None,
+                             self.token("verify"), extra_headers=extra_headers)
 
     def is_valid(self, credential: dict, memory: dict | None = None) -> bool:
         return bool(self.verify(credential, memory).get("valid"))

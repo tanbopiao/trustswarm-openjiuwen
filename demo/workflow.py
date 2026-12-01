@@ -52,6 +52,10 @@ ATH_SCOPES = [s for s in os.environ.get("ATH_SCOPES", "a2a:discover").split(",")
 # 确认密钥仅本机同源通道使用；公网网关的确认凭证经带外通道获取后由调用方注入
 ATH_CONFIRM_SECRET = os.environ.get("ATH_CONFIRM_SECRET", "").strip()
 
+# 记忆通道鉴权模式：fm=FM 作用域令牌（默认，兼容模拟器/中枢）；ath=复用 ATH 访问令牌
+# （记忆网关即 ATH 网关或其后端时启用，网关侧校验令牌主体与 X-ATH-DID 一致）
+MEMORY_AUTH_MODE = os.environ.get("FM_AUTH_MODE", "fm").strip().lower()
+
 VALID_TRUST = {"observed", "corroborated", "verified"}
 
 
@@ -146,10 +150,12 @@ class ReportNode(WorkflowNode):
     """节点③：issue_token + 真值上报，携带可信身份头；网关不可达降级为 SKIP。"""
 
     def __init__(self, node_id: str | None = None, base_url: str | None = None,
-                 api_key: str | None = None):
+                 api_key: str | None = None, use_ath_token: bool | None = None):
         self._node_id = node_id
         self._base_url = base_url
         self._api_key = api_key
+        # 未显式传入时回退模块级配置（与 base_url 等同口径）
+        self._use_ath_token = use_ath_token
 
     async def on_invoke(self, inputs: dict, session, **kwargs) -> dict:
         memory = inputs.get("memory", {})
@@ -162,6 +168,10 @@ class ReportNode(WorkflowNode):
         )
         extra_headers = {}
         if trusted:
+            use_ath = MEMORY_AUTH_MODE == "ath" if self._use_ath_token is None else self._use_ath_token
+            if use_ath:
+                # 记忆网关即 ATH 网关（或其后端）：复用 ATH 访问令牌，网关校验令牌主体与身份头一致
+                client.adopt_token(trusted["access_token"])
             extra_headers["X-ATH-DID"] = trusted["did"]
             extra_headers["X-ATH-Access-Token"] = trusted["access_token"]
         try:
@@ -180,14 +190,16 @@ class VerifyNode(WorkflowNode):
     """
 
     def __init__(self, node_id: str | None = None, base_url: str | None = None,
-                 api_key: str | None = None):
+                 api_key: str | None = None, use_ath_token: bool | None = None):
         self._node_id = node_id
         self._base_url = base_url
         self._api_key = api_key
+        self._use_ath_token = use_ath_token
 
     async def on_invoke(self, inputs: dict, session, **kwargs) -> dict:
         credential = inputs.get("credential")
         memory = inputs.get("memory", {})
+        trusted = inputs.get("trusted")
         if not credential:
             return {"verify": None, "merkle": None, "tamper": None,
                     "verify_note": "无凭证可校验（上报未完成），采信判定按 SKIP 处理"}
@@ -196,17 +208,35 @@ class VerifyNode(WorkflowNode):
             base_url=self._base_url,
             api_key=self._api_key,
         )
-        valid = bool(client.verify(credential, memory).get("valid"))
+        did_headers = {}
+        if trusted:
+            use_ath = MEMORY_AUTH_MODE == "ath" if self._use_ath_token is None else self._use_ath_token
+            if use_ath:
+                # 与 ReportNode 同口径：记忆网关即 ATH 网关时复用其访问令牌
+                client.adopt_token(trusted["access_token"])
+            did_headers = {"X-ATH-DID": trusted["did"]}
+        try:
+            valid = bool(client.verify(credential, memory, extra_headers=did_headers).get("valid"))
+        except GatewayUnavailable as exc:
+            return {"verify": None, "merkle": None, "tamper": None,
+                    "verify_note": f"校验请求未达网关，采信判定按 SKIP 处理：{exc}"}
+        except Exception as exc:  # 鉴权失败等：按校验不通过处理，绝不当作通过
+            return {"verify": {"valid": False}, "merkle": None, "tamper": None,
+                    "verify_note": f"校验请求被拒绝：{exc}"}
         merkle = None
         try:
-            merkle = client.merkle_proof(credential.get("memory_id", ""))
+            merkle = client.merkle_proof(credential.get("memory_id", ""), extra_headers=did_headers)
         except Exception:
             merkle = None  # 路径证明获取失败不推翻凭证校验结论，如实记录
         # 篡改对照：改写 claim 后必须校验失败
         tampered = copy.deepcopy(memory)
         tampered["claim"] = f"{tampered.get('claim', '')}（篡改）"
-        tamper_valid = bool(client.verify(credential, tampered).get("valid"))
-        tamper = {"detected": not tamper_valid, "tampered_still_valid": tamper_valid}
+        try:
+            tamper_valid = bool(client.verify(credential, tampered, extra_headers=did_headers).get("valid"))
+        except Exception:
+            tamper_valid = None  # 对照实验未完成，不枉判也不放过：交由判定节点按缺失处理
+        tamper = (None if tamper_valid is None
+                  else {"detected": not tamper_valid, "tampered_still_valid": tamper_valid})
         return {"verify": {"valid": valid}, "merkle": merkle, "tamper": tamper,
                 "verify_note": None}
 
@@ -275,7 +305,8 @@ def build_swarm_workflow() -> Workflow:
                                               "trusted": "${trusted.trusted}"})
     workflow.add_workflow_comp("verify", VerifyNode(),
                                inputs_schema={"credential": "${report.credential}",
-                                              "memory": "${validate.memory}"})
+                                              "memory": "${validate.memory}",
+                                              "trusted": "${trusted.trusted}"})
     workflow.add_workflow_comp("decide", DecideNode(),
                                inputs_schema={"memory": "${validate.memory}",
                                               "trusted": "${trusted.trusted}",
