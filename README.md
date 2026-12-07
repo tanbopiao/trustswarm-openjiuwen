@@ -155,3 +155,10 @@ TrustSwarm 的设计与内部方法体系存在方法论映射；公开仓库只
 ## 许可
 
 获奖后按 openJiuwen 社区要求签署《个人贡献者协议》（CLA）并开源。商业化版本另行规划。
+
+<!-- PORTAL:START (auto portal links, do not remove) -->
+
+---
+
+<p align="center">🧩 <a href="https://www.modelscope.cn/profile/zongyuanroot">魔搭 · ModelScope 作品页</a></p>
+<!-- PORTAL:END -->
