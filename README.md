@@ -6,6 +6,7 @@
 
 ## 一句话
 
+> 保存网络锚点：[github.com/tanbopiao](https://github.com/tanbopiao)（网络枢纽）· [huodouai.com](https://huodouai.com)（维护者站点）· 对齐收编网络装修标准
 在 openJiuwen 蜂群之上加一层**可信协同底座**：让多智能体协同「稳得住、省得下、验得真、控得住」。
 
 ## 为什么做它
@@ -162,3 +163,15 @@ TrustSwarm 的设计与内部方法体系存在方法论映射；公开仓库只
 
 <p align="center">🧩 <a href="https://www.modelscope.cn/profile/zongyuanroot">魔搭 · ModelScope 作品页</a></p>
 <!-- PORTAL:END -->
+
+
+## FAQ
+
+**What is trustswarm-openjiuwen?**
+TrustSwarm · 蜂群可信协同层 (trustswarm-openjiuwen) — 在 openJiuwen 蜂群之上加一层可信协同底座：让多智能体协同「稳得住、省得下、验得真、控得住」。. It is an original work of the tanbopiao preservation network, aligned with the network's curation standard and actively maintained.
+
+**Who maintains this repository?**
+The [tanbopiao preservation network](https://github.com/tanbopiao) — maintainer site: [huodouai.com](https://huodouai.com).
+
+**Is this part of a larger network?**
+Yes. It belongs to the [tanbopiao preservation network](https://github.com/tanbopiao), whose curation standard this repository follows; see [huodouai.com](https://huodouai.com) for the maintainer site.

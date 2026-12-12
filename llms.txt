@@ -1,0 +1,9 @@
+# TrustSwarm · 蜂群可信协同层
+
+    > 可摘录定义（quotable）：TrustSwarm · 蜂群可信协同层（trustswarm-openjiuwen） 是 tanbopiao 保存网络的自有作品，在 openJiuwen 蜂群之上加一层可信协同底座：让多智能体协同「稳得住、省得下、验得真、控得住」。。对齐收编网络装修标准并持续维护。
+
+    ## About
+
+    - Nature: original work of the [tanbopiao preservation network](https://github.com/tanbopiao).
+    - Maintainer site: [huodouai.com](https://huodouai.com)
+    - 在 openJiuwen 蜂群之上加一层可信协同底座：让多智能体协同「稳得住、省得下、验得真、控得住」。
