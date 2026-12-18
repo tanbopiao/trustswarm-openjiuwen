@@ -36,7 +36,7 @@
 
 ## rev:011（2026-11-29）· 身份节点登记：社区智能体 AG-20261129-B26E（active）
 
-- **溯源** huodouai.com：DNS 单点 123.207.202.158；Let's Encrypt 证书；`/api/status` 自证 `zhongshu-meta-core / DID-BR-000002 / V3.1`、`truth_count=182859`
+- **溯源** huodouai.com：DNS 单点（云端主机）；Let's Encrypt 证书；`/api/status` 自证 `zhongshu-meta-core / DID-BR-000002 / V3.1`、`truth_count=182859`
 - **登记** 走官方开放通道 `POST /agents/register/api/apply`（免签、无需邀请码），获得 `agent_id=AG-20261129-B26E`，`status=active`
 - **公开验证** verify 回执、AgentCard、`agents/registry.json` 均可见
 - **凭据纪律** `agent_secret` 仅存本机 600 文件，不入库、不回显

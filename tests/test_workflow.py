@@ -46,7 +46,7 @@ from demo.workflow import (  # noqa: E402
 )
 from trustswarm import TrustSwarmClient  # noqa: E402
 
-GATEWAY_SCRIPT = Path("/root/workspace/.tmp/repos/agent-community-gateway/gateway/ath_gateway.py")
+GATEWAY_SCRIPT = Path(os.environ.get("ATH_GATEWAY_PATH", "./agent-community-gateway/gateway/ath_gateway.py"))
 
 # 测试专用密钥（仅本进程与被测网关子进程共享，不入档不落盘）
 TEST_REG_SECRET = "test-reg-" + os.urandom(8).hex()
