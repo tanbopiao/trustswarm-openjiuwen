@@ -17,3 +17,11 @@ submission/
 demo-video/slides/
 demo-video/slides.txt
 node_modules/
+# --- 敏感文件防提交（2026-12-18 安全收敛）---
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+
